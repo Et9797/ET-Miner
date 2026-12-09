@@ -81,7 +81,7 @@ else:
             )
         raise MiningError(
             f"apriori_from_csr requires the Rust extension. Build it with: "
-            f"{BUILD_COMMAND} (see README, Tier 2)"
+            f"{BUILD_COMMAND} (see README, Installation)"
         )
 
 

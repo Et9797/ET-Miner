@@ -3,8 +3,10 @@
 **Efficient Transaction Miner** — exact frequent itemset mining (Apriori) and
 association rules with a Polars frontend, a NumPy/SciPy CPU miner and a CUDA
 miner for one or more GPUs; an optional Rust extension speeds up the GPU
-route's host steps. Every route returns the same itemsets and counts;
-`tests/test_tier_equivalence.py` checks each of them against efficient-apriori.
+route's host steps. Every route returns the same itemsets and counts:
+`tests/test_tier_equivalence.py` checks the CPU route, the Rust miner, the GPU
+route and SON on the GPU against efficient-apriori, and `tests/test_streaming.py`
+checks SON on the CPU against the CPU route.
 
 | Route | Stack | Selected by |
 |-------|-------|-------------|
@@ -71,6 +73,7 @@ and UInt128 ids keep their dtype) and `support` (`Float64`). The main options
 | Option | Effect |
 |--------|--------|
 | `min_support`, `max_length` | threshold (count ≥ ⌈support·N⌉) and depth |
+| `n_jobs` | CPU threads for the CPU route and SON's CPU passes (`-1` = every CPU) |
 | `use_gpu`, `n_gpus`, `bitvecs=` | GPU route; prebuilt bitvectors skip the CSR build |
 | `streaming`, `chunk_size` | SON on chunks, on the CPU or the GPU |
 | `prune_equal_support` | return the free-sets (generators) instead of the complete lattice |
@@ -120,13 +123,17 @@ the subset test one run):
 | stress_k2 to K=3 (2M rows), 1 GPU | 496.3 s | 52.8 s | — |
 | deep_sparse_large (20M rows, K=16), 1 GPU | 24.4 s | 25.0 s | 20.2 s |
 
+The run without the subset test is no longer possible: `prune_apriori=False`
+was removed in the route consolidation and now raises, so every route runs the
+test.
+
 ## Development
 
 ```bash
 uv sync
 uv run pytest -q -m "not slow"     # gpu-marked tests skip without a CUDA device
 uv run ruff check src tests bench
-python datasets/prepare_online_retail.py              # Online Retail II for the smoke tests
+uv run python datasets/prepare_online_retail.py       # Online Retail II for the smoke tests
 uv run python -m et_miner.synthetic --preset all --out datasets/synth
 ```
 
